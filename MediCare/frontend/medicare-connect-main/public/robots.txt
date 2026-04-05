@@ -1,0 +1,8 @@
+# Medicare Connect - Hospital Management System
+# https://www.robotstxt.org/robotstxt.html
+
+User-agent: *
+Disallow: /admin/
+Disallow: /doctor/
+Disallow: /receptionist/
+Disallow: /patient/
