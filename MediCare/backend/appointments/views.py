@@ -2,8 +2,11 @@ from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from rest_framework.exceptions import ValidationError
+from django.contrib.auth import get_user_model
 from .models import Appointment, Slot
 from .serializers import AppointmentSerializer, SlotSerializer
+
+User = get_user_model()
 
 
 class SlotViewSet(viewsets.ModelViewSet):
@@ -61,20 +64,28 @@ class AppointmentViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         user = self.request.user
         slot = serializer.validated_data.get('slot')
+        # Receptionist can book on behalf of a patient
+        patient = user
+        if user.role in ('receptionist', 'admin'):
+            patient_id = self.request.data.get('patient')
+            if patient_id:
+                try:
+                    patient = User.objects.get(id=patient_id, role='patient')
+                except User.DoesNotExist:
+                    raise ValidationError("Patient not found.")
         if slot:
             if slot.is_booked:
                 raise ValidationError("This slot is already booked.")
-            # Mark slot as booked
             slot.is_booked = True
             slot.save()
             serializer.save(
-                patient=user,
+                patient=patient,
                 doctor=slot.doctor,
                 date=slot.date,
                 time_slot=f"{slot.start_time.strftime('%H:%M')}-{slot.end_time.strftime('%H:%M')}",
             )
         else:
-            serializer.save(patient=user)
+            serializer.save(patient=patient)
 
     @action(detail=True, methods=['patch'], url_path='update-status')
     def update_status(self, request, pk=None):
@@ -107,4 +118,22 @@ class AppointmentViewSet(viewsets.ModelViewSet):
                     subtotal=fee, tax=0, discount=0, total=fee,
                 )
 
+        return Response(AppointmentSerializer(appointment).data)
+
+    @action(detail=True, methods=['post'], url_path='rate')
+    def rate(self, request, pk=None):
+        """Patient rates a doctor after payment is completed."""
+        appointment = self.get_object()
+        if request.user.id != appointment.patient_id:
+            return Response({'error': 'Only the patient can rate.'}, status=status.HTTP_403_FORBIDDEN)
+        if appointment.status != 'completed':
+            return Response({'error': 'Can only rate completed appointments.'}, status=status.HTTP_400_BAD_REQUEST)
+        if appointment.rating:
+            return Response({'error': 'Already rated.'}, status=status.HTTP_400_BAD_REQUEST)
+        rating = request.data.get('rating')
+        if not rating or int(rating) < 1 or int(rating) > 5:
+            return Response({'error': 'Rating must be 1-5.'}, status=status.HTTP_400_BAD_REQUEST)
+        appointment.rating = int(rating)
+        appointment.rating_comment = request.data.get('comment', '')
+        appointment.save(update_fields=['rating', 'rating_comment'])
         return Response(AppointmentSerializer(appointment).data)

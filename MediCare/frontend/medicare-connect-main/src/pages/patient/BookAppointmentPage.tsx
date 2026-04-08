@@ -170,10 +170,10 @@ export default function BookAppointmentPage() {
                 return (
                   <button key={doc.id}
                     onClick={() => { setSelectedDoctor(doc); setStep(2); }}
-                    className="medicare-card p-5 text-left hover:border-blue-400 hover:shadow-md transition-all group">
+                    className="medicare-card p-5 text-left hover:border-blue-400 transition-colors group">
                     <div className="flex items-start gap-4">
-                      <div className="h-14 w-14 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center shrink-0">
-                        <span className="text-white font-bold text-lg">{doc.user.first_name[0]}{doc.user.last_name[0]}</span>
+                      <div className="h-14 w-14 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+                        <span className="text-blue-700 font-bold text-lg">{doc.user.first_name[0]}{doc.user.last_name[0]}</span>
                       </div>
                       <div className="flex-1 min-w-0">
                         <p className="font-bold text-gray-900">Dr. {doc.user.first_name} {doc.user.last_name}</p>
@@ -183,7 +183,7 @@ export default function BookAppointmentPage() {
                           {doc.department_name && (
                             <span className="flex items-center gap-1"><Building2 className="h-3 w-3" />{doc.department_name}</span>
                           )}
-                          <span className="flex items-center gap-1"><Star className="h-3 w-3 text-yellow-400 fill-yellow-400" />{doc.experience} yrs</span>
+                          <span className="flex items-center gap-1"><Star className="h-3 w-3 text-yellow-400 fill-yellow-400" />{(doc as any).avg_rating > 0 ? `${(doc as any).avg_rating}` : `${doc.experience} yrs`}</span>
                           <span className="font-semibold text-teal-700">Rs. {doc.consultation_fee}</span>
                         </div>
                       </div>
@@ -207,8 +207,8 @@ export default function BookAppointmentPage() {
         <div>
           {/* Doctor summary */}
           <div className="medicare-card p-4 mb-6 flex items-center gap-4">
-            <div className="h-12 w-12 rounded-full bg-gradient-to-br from-teal-400 to-blue-500 flex items-center justify-center shrink-0">
-              <span className="text-white font-bold">{selectedDoctor.user.first_name[0]}{selectedDoctor.user.last_name[0]}</span>
+            <div className="h-12 w-12 rounded-full bg-blue-100 flex items-center justify-center shrink-0">
+              <span className="text-blue-700 font-bold">{selectedDoctor.user.first_name[0]}{selectedDoctor.user.last_name[0]}</span>
             </div>
             <div>
               <p className="font-bold text-gray-900">Dr. {selectedDoctor.user.first_name} {selectedDoctor.user.last_name}</p>

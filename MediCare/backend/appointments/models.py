@@ -38,6 +38,8 @@ class Appointment(models.Model):
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     reason = models.TextField()
     notes = models.TextField(blank=True)
+    rating = models.IntegerField(null=True, blank=True, help_text='1-5 stars')
+    rating_comment = models.TextField(blank=True)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
 
