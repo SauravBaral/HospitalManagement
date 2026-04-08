@@ -17,9 +17,9 @@ const typeConfig: Record<string, { icon: any; color: string; bg: string }> = {
   system: { icon: Info, color: 'text-gray-600', bg: 'bg-gray-100' },
 };
 
-interface DashboardHeaderProps { title: string; subtitle?: string; }
+interface DashboardHeaderProps { title: string; subtitle?: string; onMenuClick?: () => void; }
 
-export function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
+export function DashboardHeader({ title, subtitle, onMenuClick }: DashboardHeaderProps) {
   const { user } = useAuth();
   const { theme, toggleTheme } = useTheme();
   const [profileOpen, setProfileOpen] = useState(false);
@@ -62,15 +62,17 @@ export function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
     setNotifications(prev => prev.filter(n => n.id !== id));
   };
 
-  const profilePath = user?.role === 'patient' ? '/patient/profile' : `/${user?.role}/settings`;
+  const profilePath = `/${user?.role}/profile`;
   const settingsPath = `/${user?.role}/settings`;
 
   return (
     <>
-      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 backdrop-blur px-6">
-        <div>
-          <h1 className="text-xl font-display font-bold text-foreground">{title}</h1>
-          {subtitle && <p className="text-sm text-muted-foreground">{subtitle}</p>}
+      <header className="sticky top-0 z-30 flex h-16 items-center justify-between border-b border-border bg-background/95 backdrop-blur px-4 md:px-6">
+        <div className="flex items-center gap-3">
+          <button onClick={onMenuClick} className="lg:hidden p-2 -ml-2 rounded-lg hover:bg-accent">
+            <svg className="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" /></svg>
+          </button>
+          <h1 className="text-lg font-semibold text-foreground">{title}</h1>
         </div>
 
         <div className="flex items-center gap-3">
@@ -94,12 +96,12 @@ export function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
           <div className="relative" ref={profileRef}>
             <button onClick={() => setProfileOpen(o => !o)}
               className="flex items-center gap-2 px-2 py-1.5 rounded-xl hover:bg-accent transition-colors">
-              <div className="h-8 w-8 rounded-full bg-gradient-to-br from-blue-500 to-teal-500 flex items-center justify-center shrink-0 overflow-hidden">
+              <div className="h-8 w-8 rounded-full bg-blue-100 flex items-center justify-center shrink-0 overflow-hidden">
                 {user?.avatar ? (
                   <img src={String(user.avatar).startsWith('http') ? String(user.avatar) : `http://localhost:8000${user.avatar}`}
                     alt="" className="h-full w-full object-cover" />
                 ) : (
-                  <span className="text-white font-bold text-xs">{user?.firstName?.[0]}{user?.lastName?.[0]}</span>
+                  <span className="text-blue-700 font-bold text-xs">{user?.firstName?.[0]}{user?.lastName?.[0]}</span>
                 )}
               </div>
               <div className="hidden md:block text-left">
@@ -110,7 +112,7 @@ export function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
             </button>
 
             {profileOpen && (
-              <div className="absolute right-0 top-full mt-2 w-52 bg-popover border border-border rounded-xl shadow-lg py-1 z-50">
+              <div className="absolute right-0 top-full mt-2 w-52 bg-popover border border-border rounded-xl py-1 z-50">
                 <div className="px-4 py-3 border-b border-border">
                   <p className="font-semibold text-sm">{user?.firstName} {user?.lastName}</p>
                   <p className="text-xs text-muted-foreground">{user?.email}</p>
@@ -138,8 +140,8 @@ export function DashboardHeader({ title, subtitle }: DashboardHeaderProps) {
       {/* Notification Slide Panel — right side, 1/4 screen */}
       {notifOpen && (
         <>
-          <div className="fixed inset-0 bg-black/20 z-40" onClick={() => setNotifOpen(false)} />
-          <div className="fixed top-0 right-0 h-full w-full max-w-sm bg-background border-l border-border shadow-2xl z-50 flex flex-col">
+          <div className="fixed inset-0 z-40" onClick={() => setNotifOpen(false)} />
+          <div className="fixed top-16 right-4 lg:right-8 w-full max-w-sm max-h-[65vh] bg-background border border-border rounded-2xl shadow-2xl z-50 flex flex-col overflow-hidden">
             {/* Panel Header */}
             <div className="flex items-center justify-between p-4 border-b border-border">
               <div>

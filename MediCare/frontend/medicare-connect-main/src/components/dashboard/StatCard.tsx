@@ -15,39 +15,39 @@ interface StatCardProps {
 export function StatCard({ title, value, icon: Icon, trend, variant = 'default' }: StatCardProps) {
   const variantStyles = {
     default: 'bg-card',
-    primary: 'bg-gradient-to-br from-primary to-medicare-teal text-white',
-    success: 'bg-gradient-to-br from-medicare-green to-emerald-600 text-white',
-    warning: 'bg-gradient-to-br from-medicare-orange to-amber-600 text-white',
-    danger: 'bg-gradient-to-br from-medicare-red to-rose-600 text-white',
+    primary: 'bg-blue-50 text-blue-900',
+    success: 'bg-green-50 text-green-900',
+    warning: 'bg-orange-50 text-orange-900',
+    danger: 'bg-red-50 text-red-900',
   };
 
   const iconBgStyles = {
     default: 'bg-primary/10 text-primary',
-    primary: 'bg-white/20 text-white',
-    success: 'bg-white/20 text-white',
-    warning: 'bg-white/20 text-white',
-    danger: 'bg-white/20 text-white',
+    primary: 'bg-blue-100 text-blue-600',
+    success: 'bg-green-100 text-green-600',
+    warning: 'bg-orange-100 text-orange-600',
+    danger: 'bg-red-100 text-red-600',
   };
 
   const textStyles = {
     default: 'text-muted-foreground',
-    primary: 'text-white/80',
-    success: 'text-white/80',
-    warning: 'text-white/80',
-    danger: 'text-white/80',
+    primary: 'text-blue-700',
+    success: 'text-green-700',
+    warning: 'text-orange-700',
+    danger: 'text-red-700',
   };
 
   const valueStyles = {
     default: 'text-foreground',
-    primary: 'text-white',
-    success: 'text-white',
-    warning: 'text-white',
-    danger: 'text-white',
+    primary: 'text-blue-900',
+    success: 'text-green-900',
+    warning: 'text-orange-900',
+    danger: 'text-red-900',
   };
 
   return (
     <div className={cn(
-      'medicare-stat-card transition-transform duration-200 hover:scale-[1.02]',
+      'medicare-stat-card',
       variantStyles[variant]
     )}>
       <div className="flex items-start justify-between">

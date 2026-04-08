@@ -71,18 +71,18 @@
     --sidebar-border: 217 33% 17%;
     --sidebar-ring: 199 89% 48%;
 
-    /* Gradients */
-    --gradient-primary: linear-gradient(135deg, hsl(199 89% 48%), hsl(172 66% 50%));
-    --gradient-sidebar: linear-gradient(180deg, hsl(222 47% 11%), hsl(222 47% 15%));
-    --gradient-card: linear-gradient(135deg, hsl(0 0% 100%), hsl(210 40% 98%));
-    --gradient-hero: linear-gradient(135deg, hsl(199 89% 48%), hsl(199 89% 38%));
+    /* Gradients — removed for flat UI */
+    --gradient-primary: none;
+    --gradient-sidebar: none;
+    --gradient-card: none;
+    --gradient-hero: none;
 
-    /* Shadows */
-    --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
-    --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
-    --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
-    --shadow-card: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
-    --shadow-elevated: 0 20px 25px -5px rgb(0 0 0 / 0.1), 0 8px 10px -6px rgb(0 0 0 / 0.1);
+    /* Shadows — removed for flat UI */
+    --shadow-sm: none;
+    --shadow-md: none;
+    --shadow-lg: none;
+    --shadow-card: none;
+    --shadow-elevated: none;
   }
 
   .dark {
@@ -143,24 +143,23 @@
 @layer components {
   /* Medicare specific component styles */
   .medicare-card {
-    @apply bg-card rounded-lg border border-border shadow-sm hover:shadow-md transition-shadow duration-200;
+    @apply bg-card rounded-lg border border-border;
   }
 
   .medicare-stat-card {
-    @apply bg-card rounded-xl border border-border p-6 shadow-sm hover:shadow-md transition-all duration-200;
+    @apply bg-card rounded-xl border border-border p-6;
   }
 
   .medicare-gradient-text {
-    @apply bg-clip-text text-transparent;
-    background-image: var(--gradient-primary);
+    @apply text-primary;
   }
 
   .medicare-sidebar {
-    background: var(--gradient-sidebar);
+    background: hsl(var(--sidebar-background));
   }
 
   .medicare-hero-gradient {
-    background: var(--gradient-hero);
+    background: hsl(var(--primary));
   }
 
   .status-badge {

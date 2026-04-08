@@ -54,14 +54,7 @@ const navItems: NavItem[] = [
   { label: 'Bills',           icon: CreditCard,      href: '/patient/bills',        roles: ['patient'] },
 ];
 
-const roleColors: Record<UserRole, string> = {
-  admin: 'from-purple-600 to-purple-800',
-  doctor: 'from-teal-600 to-teal-800',
-  receptionist: 'from-orange-500 to-orange-700',
-  patient: 'from-blue-600 to-blue-800',
-};
-
-export function DashboardSidebar() {
+export function DashboardSidebar({ mobileOpen, onClose }: { mobileOpen?: boolean; onClose?: () => void }) {
   const location = useLocation();
   const { user, logout } = useAuth();
   const { theme, toggleTheme } = useTheme();
@@ -71,7 +64,11 @@ export function DashboardSidebar() {
   const filteredItems = navItems.filter(item => item.roles.includes(user.role));
 
   return (
-    <aside className="fixed left-0 top-0 z-40 h-screen w-64 medicare-sidebar">
+    <aside className={cn(
+      'fixed left-0 top-0 z-40 h-screen w-64 medicare-sidebar transition-transform duration-200',
+      'lg:translate-x-0',
+      mobileOpen ? 'translate-x-0' : '-translate-x-full'
+    )}>
       <div className="flex h-full flex-col">
         {/* Logo */}
         <div className="flex h-16 items-center px-6 border-b border-sidebar-border">
@@ -87,6 +84,7 @@ export function DashboardSidebar() {
                 <li key={item.href}>
                   <Link
                     to={item.href}
+                    onClick={onClose}
                     className={cn(
                       'flex items-center gap-3 rounded-lg px-3 py-2.5 text-sm font-medium transition-all duration-150',
                       isActive
