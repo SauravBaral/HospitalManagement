@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { FileText, Plus, X, Upload, Image, Trash2, ChevronDown, ChevronUp } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { useAuth } from '@/contexts/AuthContext';
+import { toast } from '@/components/ui/sonner';
 import axios from 'axios';
 
 const API = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
@@ -58,8 +59,9 @@ export default function DoctorRecordsPage() {
       setReportFiles([]); setPreviews([]);
       const res = await axios.get(`${API}/medical-records/`, { headers });
       setRecords(res.data.results || res.data);
+      toast.success('Medical record created!');
     } catch (err: any) {
-      setError(err.response?.data ? Object.values(err.response.data).flat().join(' ') : 'Failed.');
+      toast.error(err.response?.data ? Object.values(err.response.data).flat().join(' ') : 'Failed.');
     } finally { setLoading(false); }
   };
 

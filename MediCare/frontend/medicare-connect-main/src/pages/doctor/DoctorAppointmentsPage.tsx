@@ -3,6 +3,7 @@ import { Calendar, Clock, CheckCircle, XCircle, Eye } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { cn } from '@/lib/utils';
 import { useAuth } from '@/contexts/AuthContext';
+import { toast } from '@/components/ui/sonner';
 import axios from 'axios';
 
 const API = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
@@ -19,20 +20,28 @@ export default function DoctorAppointmentsPage() {
   const { user } = useAuth();
   const [filter, setFilter] = useState<FilterStatus>('all');
   const [appointments, setAppointments] = useState<any[]>([]);
+  const [pageLoading, setPageLoading] = useState(true);
   const token = localStorage.getItem('access_token');
   const headers = { Authorization: `Bearer ${token}` };
 
   useEffect(() => {
     axios.get(`${API}/appointments/`, { headers })
-      .then(r => setAppointments(r.data.results || r.data)).catch(() => {});
+      .then(r => setAppointments(r.data.results || r.data)).catch(() => {}).finally(() => setPageLoading(false));
   }, []);
 
-  const updateStatus = async (id: number, status: string) => {
+  const updateStatus = async (id: number, newStatus: string) => {
     try {
-      await axios.patch(`${API}/appointments/${id}/update-status/`, { status }, { headers });
-      setAppointments(prev => prev.map(a => a.id === id ? { ...a, status } : a));
-    } catch {}
+      await axios.patch(`${API}/appointments/${id}/update-status/`, { status: newStatus }, { headers });
+      setAppointments(prev => prev.map(a => a.id === id ? { ...a, status: newStatus } : a));
+      toast.success(`Appointment ${newStatus}`);
+    } catch { toast.error('Failed to update status.'); }
   };
+
+  if (pageLoading) return (
+    <DashboardLayout title="My Appointments" subtitle="">
+      <div className="flex items-center justify-center h-64"><div className="animate-spin h-8 w-8 border-4 border-blue-600 border-t-transparent rounded-full" /></div>
+    </DashboardLayout>
+  );
 
   const filtered = filter === 'all' ? appointments : appointments.filter(a => a.status === filter);
   const tabs: { label: string; value: FilterStatus }[] = [
@@ -105,6 +114,14 @@ export default function DoctorAppointmentsPage() {
                 </div>
               </div>
               {apt.notes && <div className="mt-3 pt-3 border-t text-sm text-muted-foreground"><span className="font-medium">Notes:</span> {apt.notes}</div>}
+              {apt.rating && (
+                <div className="mt-2 flex items-center gap-2 text-sm">
+                  <div className="flex gap-0.5">{[1,2,3,4,5].map((s: number) => (
+                    <svg key={s} className={`h-4 w-4 ${s <= apt.rating ? 'text-yellow-500 fill-yellow-500' : 'text-gray-300'}`} viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                  ))}</div>
+                  {apt.rating_comment && <span className="text-muted-foreground italic">"{apt.rating_comment}"</span>}
+                </div>
+              )}
             </div>
           ))}
         </div>

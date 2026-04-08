@@ -1,17 +1,19 @@
 from rest_framework import viewsets, permissions
-from .models import Prescription
-from .serializers import PrescriptionSerializer
+from django.db.models import Q
+from medical_records.models import MedicalRecord
+from medical_records.serializers import MedicalRecordSerializer
 
 
 class PrescriptionViewSet(viewsets.ModelViewSet):
-    serializer_class = PrescriptionSerializer
+    """Prescriptions stored in medical_records. Filters for records with prescription data."""
+    serializer_class = MedicalRecordSerializer
     permission_classes = [permissions.IsAuthenticated]
     filterset_fields = ['patient', 'doctor']
-    search_fields = ['instructions']
+    search_fields = ['medicine_text', 'instructions']
 
     def get_queryset(self):
         user = self.request.user
-        qs = Prescription.objects.select_related('patient', 'doctor').all()
+        qs = MedicalRecord.objects.exclude(medicine_text='').select_related('patient', 'doctor')
         if user.role == 'doctor':
             return qs.filter(doctor=user)
         if user.role == 'patient':

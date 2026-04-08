@@ -134,7 +134,7 @@ export default function DoctorSlotsPage() {
         {/* Right Panel */}
         <div className="space-y-4">
           <button onClick={() => openAddForm(selectedDate || todayStr)}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3.5 bg-gradient-to-r from-blue-600 to-teal-600 hover:from-blue-700 hover:to-teal-700 text-white rounded-xl font-semibold text-sm shadow-lg transition-all">
+            className="w-full flex items-center justify-center gap-2 px-4 py-3.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold text-sm transition-colors">
             <Plus className="h-4 w-4" /> Add New Slot
           </button>
 

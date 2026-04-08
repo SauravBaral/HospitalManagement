@@ -9,11 +9,23 @@ User = get_user_model()
 class DoctorProfileSerializer(serializers.ModelSerializer):
     user = UserSerializer(read_only=True)
     department_name = serializers.CharField(source='department.name', read_only=True)
+    avg_rating = serializers.SerializerMethodField()
+    total_ratings = serializers.SerializerMethodField()
 
     class Meta:
         model = DoctorProfile
         fields = '__all__'
         read_only_fields = ['id', 'created_at']
+
+    def get_avg_rating(self, obj):
+        from appointments.models import Appointment
+        from django.db.models import Avg
+        result = Appointment.objects.filter(doctor=obj.user, rating__isnull=False).aggregate(avg=Avg('rating'))
+        return round(result['avg'], 1) if result['avg'] else 0
+
+    def get_total_ratings(self, obj):
+        from appointments.models import Appointment
+        return Appointment.objects.filter(doctor=obj.user, rating__isnull=False).count()
 
 
 class CreateDoctorSerializer(serializers.Serializer):

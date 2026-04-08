@@ -57,22 +57,6 @@ export default function DoctorDashboard() {
         </Link>
       </div>
 
-      {/* Quick Actions */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-3 mb-6">
-        {[
-          { label: 'Manage Slots', href: '/doctor/slots', icon: Clock, color: 'bg-blue-600' },
-          { label: 'Medical Records', href: '/doctor/records', icon: FileText, color: 'bg-teal-600' },
-          { label: 'Prescriptions', href: '/doctor/prescriptions', icon: Pill, color: 'bg-green-600' },
-          { label: 'Leave Request', href: '/doctor/leaves', icon: Calendar, color: 'bg-orange-600' },
-        ].map(a => (
-          <Link key={a.label} to={a.href}
-            className={`${a.color} text-white rounded-xl p-4 flex items-center gap-3 hover:opacity-90 transition-opacity`}>
-            <a.icon className="h-5 w-5" />
-            <span className="text-sm font-semibold">{a.label}</span>
-          </Link>
-        ))}
-      </div>
-
       {/* Today's Schedule */}
       <div className="medicare-card">
         <div className="p-4 border-b border-border flex items-center justify-between">
