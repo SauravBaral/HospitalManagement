@@ -30,7 +30,7 @@ function mapApiUser(apiUser: any): User {
     firstName: apiUser.first_name,
     lastName: apiUser.last_name,
     phone: apiUser.phone || '',
-    avatar: apiUser.avatar || undefined,
+    avatar: apiUser.avatar ? (apiUser.avatar.startsWith('http') ? apiUser.avatar : `http://localhost:8000${apiUser.avatar}`) : undefined,
     createdAt: new Date(apiUser.created_at || Date.now()),
     isActive: apiUser.is_active,
   };
@@ -61,6 +61,27 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     }
     setIsLoading(false);
   }, []);
+
+  // Session timeout — auto logout after 30 min of inactivity
+  useEffect(() => {
+    if (!user) return;
+    let timer: ReturnType<typeof setTimeout>;
+    const resetTimer = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => {
+        localStorage.clear();
+        setUser(null);
+        window.location.href = '/login';
+      }, 30 * 60 * 1000); // 30 minutes
+    };
+    const events = ['mousedown', 'keydown', 'scroll', 'touchstart'];
+    events.forEach(e => window.addEventListener(e, resetTimer));
+    resetTimer();
+    return () => {
+      clearTimeout(timer);
+      events.forEach(e => window.removeEventListener(e, resetTimer));
+    };
+  }, [user]);
 
   const login = async (email: string, password: string): Promise<LoginResult> => {
     setIsLoading(true);

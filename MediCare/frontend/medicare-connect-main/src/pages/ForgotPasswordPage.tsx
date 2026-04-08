@@ -42,13 +42,13 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-teal-50 flex flex-col">
-      <header className="bg-white/80 backdrop-blur-md border-b border-blue-100 shadow-sm">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <header className="bg-white border-b border-gray-200">
         <div className="container mx-auto flex h-16 items-center px-6"><Logo size="lg" /></div>
       </header>
       <main className="flex-1 flex items-center justify-center px-4 py-16">
         <div className="w-full max-w-md">
-          <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 p-8">
+          <div className="bg-white rounded-2xl border border-gray-200 p-8">
 
             {step === 'done' && (
               <div className="text-center">
@@ -73,7 +73,7 @@ export default function ForgotPasswordPage() {
                 {error && <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm mb-4">{error}</div>}
                 <form onSubmit={handleSendOTP} className="space-y-4">
                   <input type="email" required value={email} onChange={e => setEmail(e.target.value)}
-                    placeholder="your.email@example.com"
+                    placeholder="Email Address"
                     className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:border-blue-500 focus:outline-none text-sm" />
                   <button type="submit" disabled={loading}
                     className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold disabled:opacity-60">
@@ -98,13 +98,13 @@ export default function ForgotPasswordPage() {
                 {error && <div className="p-3 bg-red-50 border border-red-200 text-red-700 rounded-xl text-sm mb-4">{error}</div>}
                 <form onSubmit={handleResetPassword} className="space-y-4">
                   <input type="text" value={otp} onChange={e => setOtp(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                    placeholder="6-digit OTP" maxLength={6} required
+                    placeholder="OTP" maxLength={6} required
                     className="w-full text-center text-2xl tracking-[0.5em] font-bold px-4 py-4 border-2 border-gray-200 rounded-xl focus:border-blue-500 focus:outline-none" />
                   <input type="password" value={newPassword} onChange={e => setNewPassword(e.target.value)}
-                    placeholder="New password (min 8 chars)" required
+                    placeholder="New Password" required
                     className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:border-blue-500 focus:outline-none text-sm" />
                   <input type="password" value={confirmPassword} onChange={e => setConfirmPassword(e.target.value)}
-                    placeholder="Confirm new password" required
+                    placeholder="Confirm Password" required
                     className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:border-blue-500 focus:outline-none text-sm" />
                   <button type="submit" disabled={loading || otp.length !== 6}
                     className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold disabled:opacity-60">

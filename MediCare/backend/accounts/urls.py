@@ -11,6 +11,8 @@ from .views import (
     GoogleLoginView, FacebookLoginView,
     ReportView,
     CreateReceptionistView, ReceptionistListView,
+    AdminUserListView, AdminUserDetailView, AdminToggleActiveView,
+    AnalyticsView,
 )
 
 router = DefaultRouter()
@@ -42,6 +44,12 @@ urlpatterns = [
     # Receptionist management
     path('receptionists/', ReceptionistListView.as_view(), name='receptionist_list'),
     path('receptionists/create/', CreateReceptionistView.as_view(), name='receptionist_create'),
+    # Admin user management
+    path('users/', AdminUserListView.as_view(), name='admin_user_list'),
+    path('users/<int:user_id>/', AdminUserDetailView.as_view(), name='admin_user_detail'),
+    path('users/<int:user_id>/toggle-active/', AdminToggleActiveView.as_view(), name='admin_toggle_active'),
+    # Analytics
+    path('analytics/', AnalyticsView.as_view(), name='analytics'),
     # Router
     path('', include(router.urls)),
 ]

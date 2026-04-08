@@ -516,3 +516,143 @@ def _verify_otp(email, otp_code, purpose):
     otp_obj.is_verified = True
     otp_obj.save(update_fields=['is_verified'])
     return True
+
+
+# ── Admin User Management ────────────────────────────────────────────
+class AdminUserListView(APIView):
+    """List all users with search/filter/pagination."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        # Admin and receptionist can list users
+        if request.user.role not in ('admin', 'receptionist') and not request.user.is_superuser:
+            return Response({'error': 'Not authorized.'}, status=status.HTTP_403_FORBIDDEN)
+        # Receptionist can only see patients
+        role = request.query_params.get('role', '')
+        if request.user.role == 'receptionist' and role != 'patient':
+            role = 'patient'
+        search = request.query_params.get('search', '')
+        qs = User.objects.all().order_by('-created_at')
+        if role:
+            qs = qs.filter(role=role)
+        if search:
+            from django.db.models import Q
+            qs = qs.filter(Q(first_name__icontains=search) | Q(last_name__icontains=search) | Q(email__icontains=search))
+        return Response(UserSerializer(qs, many=True).data)
+
+
+class AdminUserDetailView(APIView):
+    """Admin can edit, activate/deactivate, or delete any user."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def patch(self, request, user_id):
+        if request.user.role != 'admin' and not request.user.is_superuser:
+            return Response({'error': 'Admin only'}, status=status.HTTP_403_FORBIDDEN)
+        try:
+            target = User.objects.get(id=user_id)
+        except User.DoesNotExist:
+            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+        # Update allowed fields
+        for field in ['first_name', 'last_name', 'email', 'phone', 'is_active']:
+            if field in request.data:
+                setattr(target, field, request.data[field])
+        target.save()
+        return Response(UserSerializer(target).data)
+
+    def delete(self, request, user_id):
+        if request.user.role != 'admin' and not request.user.is_superuser:
+            return Response({'error': 'Admin only'}, status=status.HTTP_403_FORBIDDEN)
+        if request.user.id == user_id:
+            return Response({'error': 'Cannot delete yourself.'}, status=status.HTTP_400_BAD_REQUEST)
+        try:
+            target = User.objects.get(id=user_id)
+            target.delete()
+            return Response(status=status.HTTP_204_NO_CONTENT)
+        except User.DoesNotExist:
+            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+
+class AdminToggleActiveView(APIView):
+    """Toggle user active status."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def post(self, request, user_id):
+        if request.user.role != 'admin' and not request.user.is_superuser:
+            return Response({'error': 'Admin only'}, status=status.HTTP_403_FORBIDDEN)
+        try:
+            target = User.objects.get(id=user_id)
+            target.is_active = not target.is_active
+            target.save(update_fields=['is_active'])
+            return Response({'is_active': target.is_active, 'detail': f'User {"activated" if target.is_active else "deactivated"}.'})
+        except User.DoesNotExist:
+            return Response({'error': 'User not found.'}, status=status.HTTP_404_NOT_FOUND)
+
+
+# ── Analytics Endpoint ───────────────────────────────────────────────
+class AnalyticsView(APIView):
+    """Charts data for admin dashboard."""
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        if request.user.role != 'admin' and not request.user.is_superuser:
+            return Response({'error': 'Admin only'}, status=status.HTTP_403_FORBIDDEN)
+
+        from appointments.models import Appointment
+        from billing.models import Bill
+        from django.db.models import Count, Sum
+        from django.db.models.functions import TruncWeek, TruncMonth
+        from datetime import timedelta
+
+        today = date.today()
+
+        # Appointments per week (last 8 weeks)
+        eight_weeks_ago = today - timedelta(weeks=8)
+        weekly_apts = list(
+            Appointment.objects.filter(date__gte=eight_weeks_ago)
+            .annotate(week=TruncWeek('date'))
+            .values('week')
+            .annotate(count=Count('id'))
+            .order_by('week')
+        )
+        for w in weekly_apts:
+            w['week'] = str(w['week']) if w['week'] else ''
+
+        # Revenue per month (last 12 months)
+        twelve_months_ago = today - timedelta(days=365)
+        monthly_revenue = list(
+            Bill.objects.filter(status='paid', paid_at__gte=twelve_months_ago)
+            .annotate(month=TruncMonth('paid_at'))
+            .values('month')
+            .annotate(total=Sum('total'))
+            .order_by('month')
+        )
+        for m in monthly_revenue:
+            m['month'] = m['month'].strftime('%b %Y') if m['month'] else ''
+            m['total'] = float(m['total'] or 0)
+
+        # Doctor-wise revenue
+        doctor_revenue = list(
+            Bill.objects.filter(status='paid', appointment__isnull=False)
+            .values('appointment__doctor__first_name', 'appointment__doctor__last_name')
+            .annotate(total=Sum('total'), count=Count('id'))
+            .order_by('-total')[:10]
+        )
+        for d in doctor_revenue:
+            d['doctor'] = f"Dr. {d.pop('appointment__doctor__first_name')} {d.pop('appointment__doctor__last_name')}"
+            d['total'] = float(d['total'] or 0)
+
+        # Patient visit frequency
+        patient_visits = list(
+            Appointment.objects.values('patient__first_name', 'patient__last_name')
+            .annotate(visits=Count('id'))
+            .order_by('-visits')[:10]
+        )
+        for p in patient_visits:
+            p['patient'] = f"{p.pop('patient__first_name')} {p.pop('patient__last_name')}"
+
+        return Response({
+            'weekly_appointments': weekly_apts,
+            'monthly_revenue': monthly_revenue,
+            'doctor_revenue': doctor_revenue,
+            'patient_visits': patient_visits,
+        })

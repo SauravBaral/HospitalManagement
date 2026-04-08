@@ -43,12 +43,12 @@ export default function ForcePasswordChangePage() {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-teal-50 flex flex-col">
-      <header className="bg-white/80 backdrop-blur-md border-b border-blue-100 shadow-sm">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <header className="bg-white border-b border-gray-200">
         <div className="container mx-auto flex h-16 items-center px-6"><Logo size="lg" /></div>
       </header>
       <main className="flex-1 flex items-center justify-center px-4 py-16">
-        <div className="w-full max-w-md bg-white rounded-3xl shadow-2xl border border-gray-100 p-8">
+        <div className="w-full max-w-md bg-white rounded-2xl border border-gray-200 p-8">
           <div className="text-center mb-6">
             <ShieldCheck className="h-14 w-14 text-orange-500 mx-auto mb-3" />
             <h2 className="text-xl font-bold text-gray-800">Change Your Password</h2>
@@ -61,17 +61,17 @@ export default function ForcePasswordChangePage() {
             <div className="relative">
               <input type={show ? 'text' : 'password'} value={newPassword}
                 onChange={e => setNewPassword(e.target.value)}
-                placeholder="New password (min 8 chars)" required
+                placeholder="New Password" required
                 className="w-full px-4 py-3 pr-11 border-2 border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:border-blue-500 focus:outline-none text-sm" />
               <button type="button" onClick={() => setShow(s => !s)} className="absolute right-3 top-3.5 text-gray-400">
                 {show ? <EyeOff className="h-5 w-5" /> : <Eye className="h-5 w-5" />}
               </button>
             </div>
             <input type="password" value={confirm} onChange={e => setConfirm(e.target.value)}
-              placeholder="Confirm new password" required
+              placeholder="Confirm Password" required
               className="w-full px-4 py-3 border-2 border-gray-200 rounded-xl bg-gray-50 focus:bg-white focus:border-blue-500 focus:outline-none text-sm" />
             <button type="submit" disabled={loading}
-              className="w-full py-3 bg-gradient-to-r from-blue-600 to-teal-600 hover:from-blue-700 hover:to-teal-700 text-white rounded-xl font-semibold disabled:opacity-60">
+              className="w-full py-3 bg-blue-600 hover:bg-blue-700 text-white rounded-xl font-semibold disabled:opacity-60">
               {loading ? 'Updating...' : 'Set New Password & Continue'}
             </button>
           </form>

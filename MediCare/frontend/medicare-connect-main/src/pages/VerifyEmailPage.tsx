@@ -25,14 +25,14 @@ export default function VerifyEmailPage() {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-blue-50 via-white to-teal-50 flex flex-col">
-      <header className="bg-white/80 border-b border-blue-100 shadow-sm">
+    <div className="min-h-screen bg-gray-50 flex flex-col">
+      <header className="bg-white border-b border-gray-200">
         <div className="container mx-auto flex h-16 items-center px-6">
           <Logo size="lg" />
         </div>
       </header>
       <main className="flex-1 flex items-center justify-center px-4">
-        <div className="bg-white rounded-3xl shadow-2xl border border-gray-100 p-10 text-center max-w-md w-full">
+        <div className="bg-white rounded-2xl border border-gray-200 p-10 text-center max-w-md w-full">
           {status === 'loading' && (
             <>
               <Loader className="h-14 w-14 text-blue-500 mx-auto mb-4 animate-spin" />
