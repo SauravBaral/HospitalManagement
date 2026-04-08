@@ -10,6 +10,14 @@ const statusStyles: Record<string, string> = {
   pending: 'bg-yellow-100 text-yellow-700', paid: 'bg-green-100 text-green-700', cancelled: 'bg-red-100 text-red-700',
 };
 
+function getPaymentLabel(method: string | undefined) {
+  if (!method) return '';
+  const lower = method.toLowerCase();
+  if (lower.startsWith('esewa')) return 'Paid through eSewa';
+  if (lower === 'cash') return 'Paid through Cash';
+  return `Paid via ${method}`;
+}
+
 export default function AdminBillingPage() {
   const [bills, setBills] = useState<any[]>([]);
   const [search, setSearch] = useState('');
@@ -83,7 +91,7 @@ export default function AdminBillingPage() {
         <div className="space-y-3">
           {filtered.map(bill => {
             const isExpanded = expandedId === bill.id;
-            const payMethod = bill.payment_method?.split(':')[0] || '';
+            const payLabel = getPaymentLabel(bill.payment_method);
             const txnId = bill.payment_method?.includes(':') ? bill.payment_method.split(':')[1] : '';
             return (
               <div key={bill.id} className="medicare-card overflow-hidden">
@@ -140,7 +148,7 @@ export default function AdminBillingPage() {
                       <div className="bg-green-50 border border-green-200 rounded-xl p-3">
                         <p className="text-xs font-semibold text-green-700 uppercase mb-2">Payment Details</p>
                         <div className="grid grid-cols-2 gap-2 text-sm">
-                          <div><span className="text-gray-500">Method:</span> <span className="font-medium capitalize">{payMethod || 'eSewa'}</span></div>
+                          <div><span className="text-gray-500">Status:</span> <span className="font-medium text-green-700">{payLabel}</span></div>
                           <div><span className="text-gray-500">Paid on:</span> <span className="font-medium">{bill.paid_at?.split('T')[0]}</span></div>
                           {txnId && <div className="col-span-2"><span className="text-gray-500">Transaction ID:</span> <span className="font-mono text-xs bg-gray-100 px-2 py-0.5 rounded">{txnId}</span></div>}
                         </div>

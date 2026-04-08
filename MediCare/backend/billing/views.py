@@ -7,6 +7,7 @@ from django.utils import timezone
 from rest_framework import viewsets, permissions, status
 from rest_framework.decorators import action
 from rest_framework.response import Response
+from accounts.permissions import IsAdminOrReceptionist
 from .models import Bill
 from .serializers import BillSerializer
 
@@ -76,7 +77,7 @@ class BillViewSet(viewsets.ModelViewSet):
                 decoded = json.loads(base64.b64decode(esewa_data))
                 if decoded.get('status') == 'COMPLETE':
                     bill.status = 'paid'
-                    bill.payment_method = f"esewa:{decoded.get('transaction_uuid', '')}"
+                    bill.payment_method = f"eSewa:{decoded.get('transaction_uuid', '')}"
                     bill.paid_at = timezone.now()
                     bill.save()
 
@@ -91,19 +92,45 @@ class BillViewSet(viewsets.ModelViewSet):
             except Exception:
                 pass
 
-        # Fallback: mark paid manually if data param missing (for testing)
+        # Fallback: mark paid via eSewa if data param missing (for testing)
         bill.status = 'paid'
-        bill.payment_method = 'esewa'
+        bill.payment_method = 'eSewa'
         bill.paid_at = timezone.now()
         bill.save()
         return Response(BillSerializer(bill).data)
 
-    @action(detail=True, methods=['post'], url_path='mark-paid')
+    @action(detail=True, methods=['post'], url_path='mark-paid',
+            permission_classes=[IsAdminOrReceptionist])
     def mark_paid(self, request, pk=None):
-        """Manual mark as paid (admin/receptionist)."""
+        """Manual mark as paid (admin/receptionist only). Used when patient pays cash."""
         bill = self.get_object()
+        if bill.status == 'paid':
+            return Response({'error': 'Already paid.'}, status=status.HTTP_400_BAD_REQUEST)
+
+        payment_method = request.data.get('payment_method', 'Cash')
         bill.status = 'paid'
-        bill.payment_method = request.data.get('payment_method', 'manual')
+        bill.payment_method = payment_method
         bill.paid_at = timezone.now()
+        bill.save()
+
+        from accounts.models import Notification
+        Notification.objects.create(
+            user=bill.patient,
+            title='Payment Recorded',
+            message=f'Your payment of Rs. {bill.total} for Bill #{bill.id} has been recorded ({payment_method}).',
+            type='bill',
+        )
+        return Response(BillSerializer(bill).data)
+
+    @action(detail=True, methods=['post'], url_path='mark-unpaid',
+            permission_classes=[IsAdminOrReceptionist])
+    def mark_unpaid(self, request, pk=None):
+        """Revert bill to pending (admin/receptionist only)."""
+        bill = self.get_object()
+        if bill.status == 'pending':
+            return Response({'error': 'Already pending.'}, status=status.HTTP_400_BAD_REQUEST)
+        bill.status = 'pending'
+        bill.payment_method = ''
+        bill.paid_at = None
         bill.save()
         return Response(BillSerializer(bill).data)
