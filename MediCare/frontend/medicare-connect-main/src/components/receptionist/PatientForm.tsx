@@ -94,7 +94,7 @@ export function PatientForm({ onSubmit, initialData }: PatientFormProps) {
                 <FormItem>
                   <FormLabel>First Name *</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter first name" {...field} />
+                    <Input placeholder="First Name" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -108,7 +108,7 @@ export function PatientForm({ onSubmit, initialData }: PatientFormProps) {
                 <FormItem>
                   <FormLabel>Last Name *</FormLabel>
                   <FormControl>
-                    <Input placeholder="Enter last name" {...field} />
+                    <Input placeholder="Last Name" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -221,7 +221,7 @@ export function PatientForm({ onSubmit, initialData }: PatientFormProps) {
                 <FormItem>
                   <FormLabel>Email *</FormLabel>
                   <FormControl>
-                    <Input type="email" placeholder="email@example.com" {...field} />
+                    <Input type="email" placeholder="Email Address" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -235,7 +235,7 @@ export function PatientForm({ onSubmit, initialData }: PatientFormProps) {
                 <FormItem>
                   <FormLabel>Phone Number *</FormLabel>
                   <FormControl>
-                    <Input placeholder="+977-9841234567" {...field} />
+                    <Input placeholder="Phone Number" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>
@@ -250,7 +250,7 @@ export function PatientForm({ onSubmit, initialData }: PatientFormProps) {
                   <FormLabel>Address</FormLabel>
                   <FormControl>
                     <Textarea
-                      placeholder="Enter full address"
+                      placeholder="Address"
                       className="resize-none"
                       {...field}
                     />
@@ -267,7 +267,7 @@ export function PatientForm({ onSubmit, initialData }: PatientFormProps) {
                 <FormItem>
                   <FormLabel>Emergency Contact</FormLabel>
                   <FormControl>
-                    <Input placeholder="+977-9851234567" {...field} />
+                    <Input placeholder="Emergency Contact Number" {...field} />
                   </FormControl>
                   <FormMessage />
                 </FormItem>

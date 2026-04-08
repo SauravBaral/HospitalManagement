@@ -2,6 +2,7 @@ import { useState, useEffect } from 'react';
 import { Users, Search, Phone, Plus, X, Eye, EyeOff, CheckCircle } from 'lucide-react';
 import { DashboardLayout } from '@/components/layout/DashboardLayout';
 import { cn } from '@/lib/utils';
+import { toast } from '@/components/ui/sonner';
 import axios from 'axios';
 
 const API = import.meta.env.VITE_API_BASE_URL || 'http://localhost:8000/api';
@@ -18,7 +19,6 @@ export default function PatientsPage() {
   const [form, setForm] = useState(defaultForm);
   const [showPw, setShowPw] = useState(false);
   const [error, setError] = useState('');
-  const [success, setSuccess] = useState('');
   const [loading, setLoading] = useState(false);
   const token = localStorage.getItem('access_token');
   const headers = { Authorization: `Bearer ${token}` };
@@ -31,10 +31,10 @@ export default function PatientsPage() {
   const set = (k: string, v: string) => setForm(f => ({ ...f, [k]: v }));
 
   const handleRegister = async (e: React.FormEvent) => {
-    e.preventDefault(); setError(''); setSuccess(''); setLoading(true);
+    e.preventDefault(); setError(''); setLoading(true);
     try {
       await axios.post(`${API}/patients/register-patient/`, form, { headers });
-      setSuccess('Patient registered! Credentials sent to their email.');
+      toast.success('Patient registered! Credentials sent to their email.');
       setForm(defaultForm); setShowForm(false); fetchPatients();
     } catch (err: any) {
       const data = err.response?.data;
@@ -48,19 +48,13 @@ export default function PatientsPage() {
   });
 
   return (
-    <DashboardLayout title="Patients" subtitle="Register and manage patients">
-      {success && (
-        <div className="p-3 bg-green-50 border border-green-200 text-green-700 rounded-xl text-sm mb-4 flex items-center gap-2">
-          <CheckCircle className="h-4 w-4" />{success}
-        </div>
-      )}
-
+    <DashboardLayout title="Patients" subtitle="">
       <div className="flex items-center justify-between mb-6">
         <div className="medicare-card p-4 flex items-center gap-3">
           <div className="p-2 rounded-lg bg-blue-100"><Users className="h-5 w-5 text-blue-700" /></div>
           <div><p className="text-xs text-muted-foreground">Total Patients</p><p className="text-xl font-bold">{patients.length}</p></div>
         </div>
-        <button onClick={() => { setShowForm(true); setError(''); setSuccess(''); }}
+        <button onClick={() => { setShowForm(true); setError(''); }}
           className="flex items-center gap-2 px-5 py-2.5 bg-blue-600 hover:bg-blue-700 text-white rounded-xl text-sm font-semibold">
           <Plus className="h-4 w-4" /> Register Patient
         </button>
@@ -79,11 +73,13 @@ export default function PatientsPage() {
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">First Name *</label>
                 <input type="text" required value={form.first_name} onChange={e => set('first_name', e.target.value)}
+                  placeholder="First Name"
                   className="w-full px-3 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Last Name *</label>
                 <input type="text" required value={form.last_name} onChange={e => set('last_name', e.target.value)}
+                  placeholder="Last Name"
                   className="w-full px-3 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
             </div>
@@ -91,11 +87,13 @@ export default function PatientsPage() {
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Email *</label>
                 <input type="email" required value={form.email} onChange={e => set('email', e.target.value)}
+                  placeholder="Email Address"
                   className="w-full px-3 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Phone</label>
                 <input type="text" value={form.phone} onChange={e => set('phone', e.target.value)}
+                  placeholder="Phone Number"
                   className="w-full px-3 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
             </div>
@@ -103,7 +101,7 @@ export default function PatientsPage() {
               <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Temporary Password *</label>
               <div className="relative">
                 <input type={showPw ? 'text' : 'password'} required minLength={8} value={form.password}
-                  onChange={e => set('password', e.target.value)} placeholder="Min 8 characters"
+                  onChange={e => set('password', e.target.value)} placeholder="Password"
                   className="w-full px-3 py-2.5 pr-10 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 <button type="button" onClick={() => setShowPw(s => !s)} className="absolute right-3 top-2.5 text-gray-400">
                   {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}

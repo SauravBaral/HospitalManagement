@@ -205,7 +205,7 @@ export function AppointmentForm({ onSubmit, initialData }: AppointmentFormProps)
               <FormLabel>Reason for Visit</FormLabel>
               <FormControl>
                 <Textarea
-                  placeholder="Enter the reason for appointment..."
+                  placeholder="Reason for Appointment"
                   className="resize-none"
                   {...field}
                 />
