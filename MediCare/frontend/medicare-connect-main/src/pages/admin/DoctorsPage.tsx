@@ -25,7 +25,7 @@ interface Department { id: number; name: string; }
 const EMPTY_FORM = {
   first_name: '', last_name: '', email: '', phone: '',
   password: '', specialization: '', qualification: '',
-  experience: 0, consultation_fee: 0, department: '',
+  experience: '', consultation_fee: '', department: '',
   license_number: '', bio: '',
 };
 
@@ -126,8 +126,8 @@ export default function DoctorsPage() {
       {/* Create Doctor Modal */}
       {showForm && (
         <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl max-h-[90vh] overflow-y-auto">
-            <div className="bg-gradient-to-r from-blue-600 to-teal-600 text-white px-6 py-4 rounded-t-2xl flex justify-between items-center">
+          <div className="bg-white rounded-2xl border border-gray-200 w-full max-w-2xl max-h-[90vh] overflow-y-auto">
+            <div className="bg-blue-600 text-white px-6 py-4 rounded-t-2xl flex justify-between items-center">
               <div>
                 <h2 className="font-bold text-lg">Add New Doctor</h2>
                 <p className="text-blue-100 text-xs mt-0.5">Credentials will be emailed to the doctor automatically</p>
@@ -143,12 +143,12 @@ export default function DoctorsPage() {
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">First Name *</label>
                   <input required value={form.first_name} onChange={e => set('first_name', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Anil" />
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="First Name" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Last Name *</label>
                   <input required value={form.last_name} onChange={e => set('last_name', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Shrestha" />
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Last Name" />
                 </div>
               </div>
 
@@ -156,43 +156,45 @@ export default function DoctorsPage() {
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Email *</label>
                   <input required type="email" value={form.email} onChange={e => set('email', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="doctor@hospital.com" />
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Email Address" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Phone</label>
                   <input value={form.phone} onChange={e => set('phone', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="+977-98XXXXXXXX" />
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Phone Number" />
                 </div>
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Password *</label>
                 <input required type="password" value={form.password} onChange={e => set('password', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Min 8 characters" />
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Password" />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Specialization *</label>
                   <input required value={form.specialization} onChange={e => set('specialization', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Cardiology" />
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Specialization" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Qualification *</label>
                   <input required value={form.qualification} onChange={e => set('qualification', e.target.value)}
-                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="MBBS, MD" />
+                    className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="Qualification" />
                 </div>
               </div>
 
               <div className="grid grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Experience (yrs)</label>
-                  <input type="number" min={0} value={form.experience} onChange={e => set('experience', +e.target.value)}
+                  <input type="number" min={0} value={form.experience} onChange={e => set('experience', e.target.value)}
+                    placeholder="e.g. 5"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Consultation Fee</label>
-                  <input type="number" min={0} value={form.consultation_fee} onChange={e => set('consultation_fee', +e.target.value)}
+                  <input type="number" min={0} value={form.consultation_fee} onChange={e => set('consultation_fee', e.target.value)}
+                    placeholder="e.g. 500"
                     className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 </div>
                 <div>
@@ -208,13 +210,13 @@ export default function DoctorsPage() {
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">License Number *</label>
                 <input required value={form.license_number} onChange={e => set('license_number', e.target.value)}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="NMC-XXXXX" />
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" placeholder="License Number" />
               </div>
 
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase tracking-wide mb-1">Bio</label>
                 <textarea value={form.bio} onChange={e => set('bio', e.target.value)} rows={2}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" placeholder="Short bio..." />
+                  className="w-full px-3 py-2 border border-gray-300 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 resize-none" placeholder="Bio" />
               </div>
 
               <div className="flex gap-3 pt-2">

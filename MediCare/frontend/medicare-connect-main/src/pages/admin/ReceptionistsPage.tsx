@@ -95,11 +95,13 @@ export default function ReceptionistsPage() {
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">First Name *</label>
                 <input type="text" required value={form.first_name} onChange={e => set('first_name', e.target.value)}
+                  placeholder="First Name"
                   className="w-full px-3 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Last Name *</label>
                 <input type="text" required value={form.last_name} onChange={e => set('last_name', e.target.value)}
+                  placeholder="Last Name"
                   className="w-full px-3 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
             </div>
@@ -107,11 +109,13 @@ export default function ReceptionistsPage() {
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Email *</label>
                 <input type="email" required value={form.email} onChange={e => set('email', e.target.value)}
+                  placeholder="Email Address"
                   className="w-full px-3 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Phone</label>
                 <input type="text" value={form.phone} onChange={e => set('phone', e.target.value)}
+                  placeholder="Phone Number"
                   className="w-full px-3 py-2.5 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
               </div>
             </div>
@@ -119,7 +123,7 @@ export default function ReceptionistsPage() {
               <label className="block text-xs font-semibold text-gray-600 uppercase mb-1">Temporary Password *</label>
               <div className="relative">
                 <input type={showPw ? 'text' : 'password'} required minLength={8} value={form.password}
-                  onChange={e => set('password', e.target.value)} placeholder="Min 8 characters"
+                  onChange={e => set('password', e.target.value)} placeholder="Password"
                   className="w-full px-3 py-2.5 pr-10 border rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500" />
                 <button type="button" onClick={() => setShowPw(s => !s)} className="absolute right-3 top-2.5 text-gray-400">
                   {showPw ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
